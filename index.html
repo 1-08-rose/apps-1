@@ -213,6 +213,9 @@
 
   $("reason").addEventListener("input", () => { $("count").textContent = $("reason").value.length; });
 
+  // 내용을 고치기 시작하면 이전 안내 문구를 지웁니다.
+  $("form").addEventListener("input", () => { $("error").hidden = true; });
+
   // 전송에 실패해 다시 눌러도 같은 ID를 써서 중복 저장을 막습니다.
   let submissionId = newId();
   function newId() {
