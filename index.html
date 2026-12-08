@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음챙김 · 오늘의 내 마음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff6ec;
+    --card: #ffffff;
+    --ink: #4a3b33;
+    --sub: #7d6a5f;
+    --line: #f0ddcc;
+    --accent: #c9532f;
+    --accent-soft: #ffe9df;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ffe8d6 0, var(--bg) 320px);
+    color: var(--ink);
+    font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1, h2 { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.25rem; margin-bottom: 12px; }
+  header p { margin: 6px 0 0; color: var(--sub); }
+  .sprout { font-size: 3rem; line-height: 1.2; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(160, 100, 60, .08);
+  }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; }
+
+  .who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .who label { display: block; font-size: .95rem; color: var(--sub); }
+  select, input[type="text"], textarea {
+    width: 100%;
+    margin-top: 4px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fffdfb;
+    color: var(--ink);
+    font: inherit;
+  }
+  textarea { min-height: 130px; resize: vertical; }
+  select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mood { position: relative; }
+  .mood input { position: absolute; opacity: 0; pointer-events: none; }
+  .mood span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 108px;
+    padding: 10px 4px;
+    border: 3px solid transparent;
+    border-radius: 20px;
+    background: var(--tint);
+    cursor: pointer;
+    user-select: none;
+    transition: transform .15s;
+  }
+  .mood b { font-size: 2.6rem; font-weight: 400; line-height: 1.2; }
+  .mood input:checked + span { border-color: var(--accent); transform: scale(1.04); }
+  .mood input:checked + span::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    color: var(--accent);
+    font-weight: bold;
+  }
+  .mood input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .count { text-align: right; font-size: .85rem; color: var(--sub); }
+  .error {
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 0 0 12px;
+    color: #8f2f14;
+  }
+  button {
+    width: 100%;
+    min-height: 60px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    font-family: "Jua", "Gowun Dodum", sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  .done { text-align: center; padding: 40px 20px; }
+  .done .big { font-size: 4rem; }
+  .done button { margin-top: 20px; }
+
+  footer { text-align: center; font-size: .9rem; color: var(--sub); margin-top: 20px; }
+
+  @media (min-width: 600px) {
+    .who { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mood span { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sprout" aria-hidden="true">🌱</div>
+    <h1>오늘의 내 마음</h1>
+    <p>정답은 없어요. 지금 느끼는 그대로 선생님께 들려주세요.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2>🙋 나는요</h2>
+      <div class="who">
+        <label>학년<select id="grade" required></select></label>
+        <label>반<select id="classNo" required></select></label>
+        <label>번호<select id="number" required></select></label>
+        <label>이름<input type="text" id="name" maxlength="20" autocomplete="off" placeholder="이름 쓰기" required></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <fieldset>
+        <legend><h2>💛 지금 내 기분은</h2></legend>
+        <div class="moods" id="moods"></div>
+      </fieldset>
+    </section>
+
+    <section class="card">
+      <h2><label for="reason">✏️ 그렇게 느낀 이유</label></h2>
+      <textarea id="reason" maxlength="500" placeholder="짧게 적어도 괜찮아요." required></textarea>
+      <div class="count"><span id="count">0</span> / 500</div>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <button type="submit" id="submit">선생님께 보내기 💌</button>
+  </form>
+
+  <section class="card done" id="done" aria-live="polite" hidden>
+    <div class="big" aria-hidden="true">💌</div>
+    <h2>선생님께 잘 전달했어요!</h2>
+    <p id="reply"></p>
+    <button type="button" id="again">처음 화면으로</button>
+  </section>
+
+  <footer>
+    선생님이 바로 확인하지 못할 수도 있어요.<br>
+    마음이 많이 힘들거나 급할 땐 가까운 어른에게 바로 말하거나,<br>
+    <strong>109</strong>(자살예방 상담전화) · <strong>1388</strong>(청소년상담)에 연락해요.
+  </footer>
+</main>
+
+<script>
+  // ▼▼▼ 앱스스크립트 웹 앱 배포 주소(…/exec)를 따옴표 안에 붙여 넣으세요 ▼▼▼
+  const SCRIPT_URL = "";
+  // ▲▲▲
+
+  const MOODS = [
+    { label: "행복해요",    emoji: "😄", tint: "#fff1b8", reply: "좋은 기분이 오늘 하루 내내 이어지길 바라요." },
+    { label: "편안해요",    emoji: "😌", tint: "#dcf2d8", reply: "편안한 마음, 천천히 누려요." },
+    { label: "그저 그래요", emoji: "😐", tint: "#ece7e1", reply: "그런 날도 있어요. 솔직하게 알려줘서 고마워요." },
+    { label: "지쳤어요",    emoji: "😴", tint: "#e6e0f8", reply: "애쓰느라 고생 많았어요. 잠깐 쉬어도 괜찮아요." },
+    { label: "불안해요",    emoji: "😟", tint: "#d9ecfa", reply: "천천히 숨을 크게 쉬어 봐요. 혼자 안고 있지 않아도 돼요." },
+    { label: "속상해요",    emoji: "😢", tint: "#fde0e4", reply: "마음을 꺼내 줘서 고마워요. 이야기하고 싶으면 선생님을 찾아와요." }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  function fillSelect(id, max, unit) {
+    const select = $(id);
+    select.add(new Option("선택", ""));
+    for (let i = 1; i <= max; i++) select.add(new Option(i + unit, i));
+  }
+  fillSelect("grade", 3, "학년");
+  fillSelect("classNo", 7, "반");
+  fillSelect("number", 31, "번");
+
+  $("moods").innerHTML = MOODS.map((m) => `
+    <label class="mood" style="--tint:${m.tint}">
+      <input type="radio" name="mood" value="${m.label}">
+      <span><b aria-hidden="true">${m.emoji}</b>${m.label}</span>
+    </label>`).join("");
+
+  $("reason").addEventListener("input", () => { $("count").textContent = $("reason").value.length; });
+
+  // 전송에 실패해 다시 눌러도 같은 ID를 써서 중복 저장을 막습니다.
+  let submissionId = newId();
+  function newId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function showError(message, target) {
+    $("error").textContent = message;
+    $("error").hidden = false;
+    if (target) target.focus();
+  }
+
+  $("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("error").hidden = true;
+
+    const mood = document.querySelector('input[name="mood"]:checked');
+    const data = {
+      submissionId,
+      grade: $("grade").value,
+      classNo: $("classNo").value,
+      number: $("number").value,
+      name: $("name").value.trim(),
+      mood: mood ? mood.value : "",
+      reason: $("reason").value.trim()
+    };
+
+    if (!data.grade)   return showError("학년을 골라 주세요.", $("grade"));
+    if (!data.classNo) return showError("반을 골라 주세요.", $("classNo"));
+    if (!data.number)  return showError("번호를 골라 주세요.", $("number"));
+    if (!data.name)    return showError("이름을 적어 주세요.", $("name"));
+    if (!data.mood)    return showError("지금 기분을 하나 골라 주세요.", document.querySelector('input[name="mood"]'));
+    if (!data.reason)  return showError("그렇게 느낀 이유를 적어 주세요.", $("reason"));
+    if (!SCRIPT_URL)   return showError("아직 저장소가 연결되지 않았어요. 선생님께 알려 주세요.");
+
+    const button = $("submit");
+    button.disabled = true;
+    button.textContent = "보내는 중이에요…";
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      // text/plain으로 보내야 앱스스크립트에서 CORS 사전 요청 문제가 없습니다.
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.error);
+
+      $("reply").textContent = MOODS.find((m) => m.label === data.mood).reply;
+      $("form").reset();
+      $("count").textContent = "0";
+      $("form").hidden = true;
+      $("done").hidden = false;
+      submissionId = newId();
+      window.scrollTo(0, 0);
+    } catch (error) {
+      showError("전송하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있어요.");
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      button.textContent = "선생님께 보내기 💌";
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    $("done").hidden = true;
+    $("form").hidden = false;
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>
