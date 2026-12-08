@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음 상담소 · 상담 신청</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff6ec;
+    --card: #ffffff;
+    --ink: #4a3b33;
+    --sub: #7d6a5f;
+    --line: #f0ddcc;
+    --accent: #c9532f;
+    --accent-soft: #ffe9df;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ffe3d0 0, var(--bg) 340px);
+    color: var(--ink);
+    font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1, h2 { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.25rem; margin-bottom: 12px; }
+  header p { margin: 6px 0 0; color: var(--sub); }
+  .icon { font-size: 3rem; line-height: 1.2; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 22px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 20px rgba(160, 100, 60, .08);
+  }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; }
+  label.field { display: block; font-size: .95rem; color: var(--sub); }
+
+  .who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  select, input[type="text"], input[type="date"], textarea {
+    width: 100%;
+    margin-top: 4px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fffdfb;
+    color: var(--ink);
+    font: inherit;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+  .period { position: relative; }
+  .period input { position: absolute; opacity: 0; pointer-events: none; }
+  .period span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fffdfb;
+    cursor: pointer;
+    user-select: none;
+  }
+  .period input:checked + span {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+  }
+  .period input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sublabel { margin: 16px 0 0; font-size: .95rem; color: var(--sub); }
+  .hint, .count { font-size: .85rem; color: var(--sub); }
+  .hint { margin: 4px 0 0; }
+  .count { text-align: right; }
+
+  .error {
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 0 0 12px;
+    color: #8f2f14;
+  }
+  button {
+    width: 100%;
+    min-height: 60px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    font-family: "Jua", "Gowun Dodum", sans-serif;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  .done { text-align: center; padding: 40px 20px; }
+  .done .big { font-size: 4rem; }
+  .done button { margin-top: 20px; }
+  footer { text-align: center; font-size: .9rem; color: var(--sub); margin-top: 20px; }
+
+  @media (min-width: 600px) {
+    .who { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="icon" aria-hidden="true">☕</div>
+    <h1>마음 상담소</h1>
+    <p>어떤 이야기든 괜찮아요. 편한 시간에 선생님과 만나요.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2>🙋 나는요</h2>
+      <div class="who">
+        <label class="field">학년<select id="grade"></select></label>
+        <label class="field">반<select id="classNo"></select></label>
+        <label class="field">번호<select id="number"></select></label>
+        <label class="field">이름<input type="text" id="name" maxlength="20" autocomplete="off" placeholder="이름 쓰기"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🗓️ 만나고 싶은 때</h2>
+      <label class="field">희망 날짜<input type="date" id="date"></label>
+      <p class="hint">오늘부터의 평일만 고를 수 있어요.</p>
+      <fieldset>
+        <legend class="sublabel">희망 시간</legend>
+        <div class="periods" id="periods"></div>
+      </fieldset>
+    </section>
+
+    <section class="card">
+      <h2><label for="content">✏️ 상담하고 싶은 내용</label></h2>
+      <textarea id="content" maxlength="1000" placeholder="진로, 공부, 친구, 가족, 마음… 짧게 적어도 괜찮아요."></textarea>
+      <div class="count"><span id="count">0</span> / 1000</div>
+      <p class="hint">적은 내용은 상담을 위해 선생님께 전달돼요.</p>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <button type="submit" id="submit">상담 신청하기 💌</button>
+  </form>
+
+  <section class="card done" id="done" aria-live="polite" hidden>
+    <div class="big" aria-hidden="true">🌷</div>
+    <h2>신청이 잘 접수됐어요!</h2>
+    <p id="summary"></p>
+    <p>시간은 선생님이 확인한 뒤 확정해 알려 주실 거예요.</p>
+    <button type="button" id="again">처음 화면으로</button>
+  </section>
+
+  <footer>
+    선생님이 바로 확인하지 못할 수도 있어요.<br>
+    마음이 많이 힘들거나 급할 땐 가까운 어른에게 바로 말하거나,<br>
+    <strong>109</strong>(자살예방 상담전화) · <strong>1388</strong>(청소년상담)에 연락해요.
+  </footer>
+</main>
+
+<script>
+  // ▼▼▼ 앱스스크립트 웹 앱 배포 주소(…/exec)를 따옴표 안에 붙여 넣으세요 ▼▼▼
+  const SCRIPT_URL = "";
+  // ▲▲▲
+
+  const $ = (id) => document.getElementById(id);
+
+  function fillSelect(id, max, unit) {
+    const select = $(id);
+    select.add(new Option("선택", ""));
+    for (let i = 1; i <= max; i++) select.add(new Option(i + unit, i));
+  }
+  fillSelect("grade", 3, "학년");
+  fillSelect("classNo", 7, "반");
+  fillSelect("number", 32, "번");
+
+  $("periods").innerHTML = Array.from({ length: 9 }, (_, i) => `
+    <label class="period">
+      <input type="radio" name="period" value="${i + 1}">
+      <span>${i + 1}교시</span>
+    </label>`).join("");
+
+  // 한국 시간 기준 오늘 (yyyy-mm-dd)
+  function today() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+  }
+  function isWeekend(date) {
+    const day = new Date(date + "T00:00:00Z").getUTCDay();
+    return day === 0 || day === 6;
+  }
+  $("date").min = today();
+  $("date").addEventListener("change", () => {
+    const value = $("date").value;
+    if (value && isWeekend(value)) showError("주말은 고를 수 없어요. 평일을 골라 주세요.");
+  });
+
+  $("content").addEventListener("input", () => { $("count").textContent = $("content").value.length; });
+
+  // 내용을 고치기 시작하면 이전 안내 문구를 지웁니다.
+  $("form").addEventListener("input", () => { $("error").hidden = true; });
+
+  // 전송에 실패해 다시 눌러도 같은 ID를 써서 중복 저장을 막습니다.
+  let submissionId = newId();
+  function newId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function showError(message, target) {
+    $("error").textContent = message;
+    $("error").hidden = false;
+    if (target) target.focus();
+  }
+
+  $("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("error").hidden = true;
+
+    const period = document.querySelector('input[name="period"]:checked');
+    const data = {
+      submissionId,
+      grade: $("grade").value,
+      classNo: $("classNo").value,
+      number: $("number").value,
+      name: $("name").value.trim(),
+      date: $("date").value,
+      period: period ? period.value : "",
+      content: $("content").value.trim()
+    };
+
+    if (!data.grade)          return showError("학년을 골라 주세요.", $("grade"));
+    if (!data.classNo)        return showError("반을 골라 주세요.", $("classNo"));
+    if (!data.number)         return showError("번호를 골라 주세요.", $("number"));
+    if (!data.name)           return showError("이름을 적어 주세요.", $("name"));
+    if (!data.date)           return showError("희망 날짜를 골라 주세요.", $("date"));
+    if (data.date < today())  return showError("지난 날짜는 고를 수 없어요.", $("date"));
+    if (isWeekend(data.date)) return showError("주말은 고를 수 없어요. 평일을 골라 주세요.", $("date"));
+    if (!data.period)         return showError("희망 시간을 골라 주세요.", document.querySelector('input[name="period"]'));
+    if (!data.content)        return showError("상담하고 싶은 내용을 적어 주세요.", $("content"));
+    if (!SCRIPT_URL)          return showError("아직 저장소가 연결되지 않았어요. 선생님께 알려 주세요.");
+
+    const button = $("submit");
+    button.disabled = true;
+    button.textContent = "보내는 중이에요…";
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      // text/plain으로 보내야 앱스스크립트에서 CORS 사전 요청 문제가 없습니다.
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!result.ok) throw new Error(result.error);
+
+      $("summary").textContent = `희망 시간: ${data.date} ${data.period}교시`;
+      $("form").reset();
+      $("count").textContent = "0";
+      $("form").hidden = true;
+      $("done").hidden = false;
+      submissionId = newId();
+      window.scrollTo(0, 0);
+    } catch (error) {
+      showError("전송하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있어요.");
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      button.textContent = "상담 신청하기 💌";
+    }
+  });
+
+  $("again").addEventListener("click", () => {
+    $("done").hidden = true;
+    $("form").hidden = false;
+    $("date").min = today();
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>
